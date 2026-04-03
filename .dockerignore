@@ -1,0 +1,32 @@
+# Python runtime artifacts
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Environment — injected at runtime via docker-compose environment block
+.env
+
+# Git history
+.git/
+.gitignore
+
+# Test and dev tooling
+tests/
+.pytest_cache/
+.ruff_cache/
+
+# Docs / blueprints
+BLUEPRINT_*.md
+DOCKER_README.md
+
+# Temporary training datasets
+/tmp/yolo_dataset/
+
+# YOLOv8 model weights — fetched or volume-mounted at runtime
+# Remove this line if you want to bake the weights into the image
+models/*.pt

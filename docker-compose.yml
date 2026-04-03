@@ -1,0 +1,68 @@
+services:
+
+  # ------------------------------------------------------------------ #
+  #  db — PostgreSQL 16                                                  #
+  # ------------------------------------------------------------------ #
+  db:
+    image: postgres:16-alpine
+    container_name: objdet_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: objdet_user
+      POSTGRES_PASSWORD: objdet_pass
+      POSTGRES_DB: objdet_db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U objdet_user -d objdet_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ------------------------------------------------------------------ #
+  #  app — PyQt6 desktop application                                     #
+  # ------------------------------------------------------------------ #
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: objdet_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Override localhost URL to point at the db service name
+      DATABASE_URL: postgresql+psycopg2://objdet_user:objdet_pass@db:5432/objdet_db
+      MODEL_PATH: models/yolov8n.pt
+      CAMERA_INDEX: 0
+      DETECTION_CONFIDENCE: 0.5
+      LOG_INTERVAL_SECONDS: 1
+      # X11 display forwarding — must match your host $DISPLAY (default :0)
+      DISPLAY: ${DISPLAY:-:0}
+    volumes:
+      # X11 socket — required for the Qt window to appear on the host screen
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Persist trained custom model weights across container restarts
+      - models_data:/app/models
+    devices:
+      # Webcam passthrough — adjust if your camera is at a different index
+      - /dev/video0:/dev/video0
+    networks:
+      - backend
+    # Allow the container to access the host X server
+    # (alternative to xhost +local:docker — see DOCKER_README.md)
+    ipc: host
+
+volumes:
+  pg_data:
+    driver: local
+  models_data:
+    driver: local
+
+networks:
+  backend:
+    driver: bridge

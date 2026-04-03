@@ -1,0 +1,13 @@
+ultralytics==8.3.0
+torch>=2.4.1
+torchvision>=0.19.1
+opencv-python==4.10.0.84
+PyQt6==6.7.0
+PyQt6-Qt6==6.7.0
+SQLAlchemy==2.0.48
+alembic==1.13.3
+psycopg2-binary==2.9.11
+numpy>=1.26.4
+Pillow==11.3.0
+python-dotenv==1.0.1
+pyyaml==6.0.2
